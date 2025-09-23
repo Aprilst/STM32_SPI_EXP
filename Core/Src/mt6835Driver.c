@@ -1,3 +1,5 @@
+#include <stdio.h>
+#include <stdint.h>
 //通过SPI 与MT6835通讯，控制MT6835
 
 /*
@@ -212,3 +214,45 @@ Level1 FUNC：
 读取角度
 */
 
+
+// 假设 CRC-8，多项式 0x07（你需要根据实际规则修改）
+uint8_t calc_crc8(const uint8_t *data, size_t len) {
+    uint8_t crc = 0x00;
+    for (size_t i = 0; i < len; i++) {
+        crc ^= data[i];
+        for (uint8_t j = 0; j < 8; j++) {
+            if (crc & 0x80)
+                crc = (crc << 1) ^ 0x07;
+            else
+                crc <<= 1;
+        }
+    }
+    return crc;
+}
+
+/**
+ * @brief  根据 fourBitCode 计算角度
+ * @param  fourBitCode 输入数据指针
+ * @return double 角度值；CRC 错误返回 -1
+ */
+float getAngleFromCode(const uint8_t *fourBitCode) {
+    // 假设数据长度为 N，最后 1 字节是 CRC
+    const size_t data_len = 3; // 数据字节数（示例）
+    const size_t total_len = data_len + 1; // 数据 + CRC
+
+    // 计算 CRC
+    uint8_t crc_calc = calc_crc8(fourBitCode, data_len);
+    uint8_t crc_recv = fourBitCode[data_len];
+
+    if (crc_calc != crc_recv) {
+        return -1.0; // CRC 校验失败
+    }
+
+    // 根据规则计算角度（示例：高字节+低字节组合成原始值）
+    uint32_t raw_value = ((uint32_t)fourBitCode[0] << 13) | ((uint32_t)fourBitCode[1]<<5) | (fourBitCode[2]>>3);
+
+    // 假设原始值映射到 0~360 度
+    float angle = (float)raw_value * 360.0 / 2097152;
+
+    return angle;
+}

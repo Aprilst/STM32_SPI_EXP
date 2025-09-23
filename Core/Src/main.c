@@ -56,12 +56,27 @@ static void MX_GPIO_Init(void);
 static void MX_SPI1_Init(void);
 static void MX_UART4_Init(void);
 /* USER CODE BEGIN PFP */
-
+static uint8_t calc_crc8(const uint8_t *data, size_t len);
+double getAngleFromCode(const uint8_t *fourBitCode);
+void uart_send_double(UART_HandleTypeDef *huart, double value);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+uint8_t SPI_ReadRegister(uint8_t reg_addr)
+{
+  uint8_t tx_buf[2] = {0x30, reg_addr};
+  uint8_t rx_buf[1] = {0};
 
+  HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, GPIO_PIN_RESET); // CSN低
+
+  HAL_SPI_Transmit(&hspi1, tx_buf, 2, 100);              // 发送命令+地址
+  HAL_SPI_Receive(&hspi1, rx_buf, 1, 100);               // 接收数据
+
+  HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, GPIO_PIN_SET);   // CSN高
+
+  return rx_buf[0];
+}
 /* USER CODE END 0 */
 
 /**
@@ -105,21 +120,28 @@ int main(void)
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   
-  char *expCommand[2] = {0x50, 0x00}; //读取位置
-  char *get = 0x00;
+  uint8_t expCommand[2] = {0b10100000, 0x03}; //读取位置
+  uint8_t getPos[4] = {0,0,0,0};
+  double angle = -0.5;
+  HAL_Delay(1000);
+  HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 0);
+  HAL_SPI_Transmit(&hspi1, expCommand, 2, 100);
 
   while (1)
   {
+    HAL_SPI_Receive(&hspi1, &getPos, 4, 100);
+    
+    angle = getAngleFromCode(getPos);
+    
+    uart_send_double(&huart4, angle);
+    HAL_UART_Transmit(&huart4, '/n', 1, 100);
+    HAL_Delay(500);
     /* USER CODE END WHILE */
-    HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 0);
-    HAL_SPI_Transmit(&hspi1, expCommand, 2, 100);
 
-    HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 1);
-
-    HAL_UART_Transmit(&huart4, expCommand, 2, 1000);
-    HAL_Delay(1000);
     /* USER CODE BEGIN 3 */
   }
+
+  HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 1);
   /* USER CODE END 3 */
 }
 
@@ -212,7 +234,7 @@ static void MX_SPI1_Init(void)
   hspi1.Init.CRCPolynomial = 0x0;
   hspi1.Init.NSSPMode = SPI_NSS_PULSE_DISABLE;
   hspi1.Init.NSSPolarity = SPI_NSS_POLARITY_LOW;
-  hspi1.Init.FifoThreshold = SPI_FIFO_THRESHOLD_01DATA;
+  hspi1.Init.FifoThreshold = SPI_FIFO_THRESHOLD_08DATA;
   hspi1.Init.TxCRCInitializationPattern = SPI_CRC_INITIALIZATION_ALL_ZERO_PATTERN;
   hspi1.Init.RxCRCInitializationPattern = SPI_CRC_INITIALIZATION_ALL_ZERO_PATTERN;
   hspi1.Init.MasterSSIdleness = SPI_MASTER_SS_IDLENESS_00CYCLE;
@@ -323,6 +345,55 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+/**
+ * @brief  根据 fourBitCode 计算角度
+ * @param  fourBitCode 输入数据指针
+ * @return double 角度值；CRC 错误返回 -1
+ */
+double getAngleFromCode(const uint8_t *fourBitCode) {
+    // 假设数据长度为 N，最后 1 字节是 CRC
+    const size_t data_len = 3; // 数据字节数（示例）
+    const size_t total_len = data_len + 1; // 数据 + CRC
+
+    // 计算 CRC
+    uint8_t crc_calc = calc_crc8(fourBitCode, data_len);
+    uint8_t crc_recv = fourBitCode[data_len];
+
+    if (crc_calc != crc_recv) {
+        return -1.0; // CRC 校验失败
+    }
+
+    // 根据规则计算角度（示例：高字节+低字节组合成原始值）
+    uint16_t raw_value = ((uint16_t)fourBitCode[0] << 8) | fourBitCode[1];
+
+    // 假设原始值映射到 0~360 度
+    double angle = (double)raw_value * 360.0 / 65536.0;
+
+    return angle;
+}
+
+// 假设 CRC-8，多项式 0x07（你需要根据实际规则修改）
+static uint8_t calc_crc8(const uint8_t *data, size_t len) {
+    uint8_t crc = 0x00;
+    for (size_t i = 0; i < len; i++) {
+        crc ^= data[i];
+        for (uint8_t j = 0; j < 8; j++) {
+            if (crc & 0x80)
+                crc = (crc << 1) ^ 0x07;
+            else
+                crc <<= 1;
+        }
+    }
+    return crc;
+}
+
+void uart_send_double(UART_HandleTypeDef *huart, double value) {
+    char buf[32]; // 缓冲区大小根据需要调整
+    int len = snprintf(buf, sizeof(buf), "%.6f\r\n", value); 
+    // "%.6f" 表示保留 6 位小数，可根据需要修改
+
+    HAL_UART_Transmit(huart, (uint8_t *)buf, len, HAL_MAX_DELAY);
+}
 
 /* USER CODE END 4 */
 
