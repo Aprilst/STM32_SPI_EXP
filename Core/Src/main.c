@@ -60,6 +60,13 @@ static uint8_t calc_crc8(const uint8_t *data, size_t len);
 float getAngleFromCode(const uint8_t *fourBitCode);
 void uart_send_double(UART_HandleTypeDef *huart, double value);
 uint8_t MT6835_readOneByte_(uint8_t addr);
+uint8_t MT6835_writeOneByte_(uint8_t addr, uint8_t item);
+uint8_t MT6835_startContinuosGetPos_();
+uint8_t MT6835_setCurrentPosAsZero_();
+uint8_t MT6835_writeEEPROM_();
+float MT6835_readAngelOnce();
+float MT6835_readAngleCoutinuosly();
+uint8_t MT6835_stopContinuosGetPos_();
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -121,31 +128,28 @@ int main(void)
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   
-  // uint8_t expCommand[2] = {0b10100000, 0x03}; //读取位置
-  // uint8_t getPos[4] = {0,0,0,0};
-  // float angle = -0.5;
-  // char angleStr[6];
-  // HAL_Delay(1000);
-  // HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 0);
-  // HAL_SPI_Transmit(&hspi1, expCommand, 2, 100);
-  uint8_t startLetter = {0xdd};
-
+  //test continuos read angle part1
+  MT6835_startContinuosGetPos_();
 
   while (1)
   {
-    // HAL_SPI_Receive(&hspi1, getPos, 4, 200);
-    // angle = getAngleFromCode(getPos);
+    // //test write 1 byte and read 1 byte
+    // for(uint8_t testData = 0; testData < 100; testData += 5){
+    //   uint8_t got = MT6835_readOneByte_(1);
+    //   HAL_Delay(500);
+    //   MT6835_writeOneByte_(1, testData);
+    //   HAL_Delay(500);
+    //   got = MT6835_readOneByte_(1);
+    //   HAL_Delay(500);
+    // }
+    
+    // //test readAngle for once
+    // float angle = MT6835_readAngelOnce();
 
-    HAL_UART_Transmit(&huart4, startLetter, 1, 100);
-
-    for (uint8_t addr = 0x01; addr <= 0x12; addr++){
-      uint8_t IGOT = MT6835_readOneByte_(addr);
-      HAL_UART_Transmit(&huart4, &addr, 1, 100);
-      HAL_UART_Transmit(&huart4, &IGOT, 1, 100);
-      HAL_Delay(1000);
-    }
-
+    //test continuos read angle part2
+    float angle = MT6835_readAngleCoutinuosly();
     HAL_Delay(1000);
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -356,33 +360,92 @@ static void MX_GPIO_Init(void)
 
 /* USER CODE BEGIN 4 */
 
-uint8_t MT6835_writeEEPROM(){
-    
+float MT6835_readAngelOnce(){
+  uint8_t send[2] = {0x30, 0x03};
+  uint8_t got[4] = {0, 0, 0, 0};
+
+  HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 0);
+  for (uint8_t i = 0 ; i < 4; i++){
+    send[1] ++;
+    HAL_SPI_Transmit(&hspi1, send, 2, 100);
+    HAL_SPI_Receive(&hspi1, &got[i], 1, 200);
+  }
+  HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 1);
+
+  float gotAngle = getAngleFromCode(got);
+  return gotAngle;
 }
 
-uint8_t MT6835_setCurrentPosAsZero(){
+uint8_t MT6835_writeEEPROM_(){
+  uint8_t send[2] = {0xC0, 0x00};
+  uint8_t got = 0x00;
 
+  HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 0);
+  HAL_SPI_Transmit(&hspi1, send, 2, 100);
+  HAL_SPI_Receive(&hspi1, &got, 1, 100);
+  HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 1);
+
+  if (got==0x55)
+    return 1;
+  else
+    return 0;
 }
 
-uint8_t MT6835_startContinuosGetPos(){
+uint8_t MT6835_setCurrentPosAsZero_(){
+  uint8_t send[2] = {0x50, 0x00};
+  uint8_t got = 0x00;
 
+  HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 0);
+  HAL_SPI_Transmit(&hspi1, send, 2, 100);
+  HAL_SPI_Receive(&hspi1, &got, 1, 100);
+  HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 1);
+
+  if (got==0x55)
+    return 1;
+  else
+    return 0;
+}
+
+uint8_t MT6835_startContinuosGetPos_(){
+  uint8_t send[2] = {0xA0, 0x03};
+
+  HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 0);
+  HAL_SPI_Transmit(&hspi1, send, 2, 100);
+
+  return 1;
+}
+
+uint8_t MT6835_stopContinuosGetPos_(){
+  HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 1);
+}
+
+float MT6835_readAngleCoutinuosly(){
+  static uint8_t getPos[4];
+  HAL_SPI_Receive(&hspi1, getPos, 4, 400);
+
+  return getAngleFromCode(getPos);
 }
 
 uint8_t MT6835_readOneByte_(uint8_t addr){
-    const uint8_t commond = {0b00110000}; //整合了address的高4个0 
-    uint8_t send = {&commond, &addr};
-    uint8_t got = 0;
+  uint8_t send[2] = {0x30, addr};
+  uint8_t got = 0x00;
 
-    HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 0);
-    HAL_SPI_Transmit(&hspi1, send, 2, 100);
-    HAL_SPI_Receive(&hspi1, &got, 1, 100);
-    HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 1);
+  HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 0);
+  HAL_SPI_Transmit(&hspi1, send, 2, 100);
+  HAL_SPI_Receive(&hspi1, &got, 1, 100);
+  HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 1);
 
-    return got;
+  return got;
 }
 
 uint8_t MT6835_writeOneByte_(uint8_t addr, uint8_t item){
+  uint8_t send[3] = {0x60, addr, item};
 
+  HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 0);
+  HAL_SPI_Transmit(&hspi1, send, 3, 100);
+  HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 1);
+
+  return 1;
 }
 
 
