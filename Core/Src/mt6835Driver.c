@@ -215,6 +215,12 @@ Level1 FUNC：
 */
 
 
+
+
+
+
+
+
 // 假设 CRC-8，多项式 0x07（你需要根据实际规则修改）
 uint8_t calc_crc8(const uint8_t *data, size_t len) {
     uint8_t crc = 0x00;
@@ -235,7 +241,7 @@ uint8_t calc_crc8(const uint8_t *data, size_t len) {
  * @param  fourBitCode 输入数据指针
  * @return double 角度值；CRC 错误返回 -1
  */
-float getAngleFromCode(const uint8_t *fourBitCode) {
+float getAngleFromCode_1(const uint8_t *fourBitCode) {
     // 假设数据长度为 N，最后 1 字节是 CRC
     const size_t data_len = 3; // 数据字节数（示例）
     const size_t total_len = data_len + 1; // 数据 + CRC

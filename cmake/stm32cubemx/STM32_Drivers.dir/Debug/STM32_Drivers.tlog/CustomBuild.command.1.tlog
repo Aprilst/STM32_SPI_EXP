@@ -1,0 +1,10 @@
+^F:\# TY\#PLAYGROUND\#STM32\PROGRAMS\TRIAL_MT6835\CMAKE\STM32CUBEMX\CMAKELISTS.TXT
+setlocal
+"F:\program files\ST\STM32CubeCLT_1.19.0\CMake\bin\cmake.exe" "-SF:/# TY/#playground/#stm32/Programs/trial_MT6835" "-BF:/# TY/#playground/#stm32/Programs/trial_MT6835" --check-stamp-file "F:/# TY/#playground/#stm32/Programs/trial_MT6835/cmake/stm32cubemx/CMakeFiles/generate.stamp"
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

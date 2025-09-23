@@ -57,8 +57,9 @@ static void MX_SPI1_Init(void);
 static void MX_UART4_Init(void);
 /* USER CODE BEGIN PFP */
 static uint8_t calc_crc8(const uint8_t *data, size_t len);
-double getAngleFromCode(const uint8_t *fourBitCode);
+float getAngleFromCode(const uint8_t *fourBitCode);
 void uart_send_double(UART_HandleTypeDef *huart, double value);
+uint8_t MT6835_readOneByte_(uint8_t addr);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -120,22 +121,31 @@ int main(void)
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   
-  uint8_t expCommand[2] = {0b10100000, 0x03}; //读取位置
-  uint8_t getPos[4] = {0,0,0,0};
-  double angle = -0.5;
-  HAL_Delay(1000);
-  HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 0);
-  HAL_SPI_Transmit(&hspi1, expCommand, 2, 100);
+  // uint8_t expCommand[2] = {0b10100000, 0x03}; //读取位置
+  // uint8_t getPos[4] = {0,0,0,0};
+  // float angle = -0.5;
+  // char angleStr[6];
+  // HAL_Delay(1000);
+  // HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 0);
+  // HAL_SPI_Transmit(&hspi1, expCommand, 2, 100);
+  uint8_t startLetter = {0xdd};
+
 
   while (1)
   {
-    HAL_SPI_Receive(&hspi1, &getPos, 4, 100);
-    
-    angle = getAngleFromCode(getPos);
-    
-    uart_send_double(&huart4, angle);
-    HAL_UART_Transmit(&huart4, '/n', 1, 100);
-    HAL_Delay(500);
+    // HAL_SPI_Receive(&hspi1, getPos, 4, 200);
+    // angle = getAngleFromCode(getPos);
+
+    HAL_UART_Transmit(&huart4, startLetter, 1, 100);
+
+    for (uint8_t addr = 0x01; addr <= 0x12; addr++){
+      uint8_t IGOT = MT6835_readOneByte_(addr);
+      HAL_UART_Transmit(&huart4, &addr, 1, 100);
+      HAL_UART_Transmit(&huart4, &IGOT, 1, 100);
+      HAL_Delay(1000);
+    }
+
+    HAL_Delay(1000);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -345,12 +355,43 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+
+uint8_t MT6835_writeEEPROM(){
+    
+}
+
+uint8_t MT6835_setCurrentPosAsZero(){
+
+}
+
+uint8_t MT6835_startContinuosGetPos(){
+
+}
+
+uint8_t MT6835_readOneByte_(uint8_t addr){
+    const uint8_t commond = {0b00110000}; //整合了address的高4个0 
+    uint8_t send = {&commond, &addr};
+    uint8_t got = 0;
+
+    HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 0);
+    HAL_SPI_Transmit(&hspi1, send, 2, 100);
+    HAL_SPI_Receive(&hspi1, &got, 1, 100);
+    HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 1);
+
+    return got;
+}
+
+uint8_t MT6835_writeOneByte_(uint8_t addr, uint8_t item){
+
+}
+
+
 /**
  * @brief  根据 fourBitCode 计算角度
  * @param  fourBitCode 输入数据指针
  * @return double 角度值；CRC 错误返回 -1
  */
-double getAngleFromCode(const uint8_t *fourBitCode) {
+float getAngleFromCode(const uint8_t *fourBitCode) {
     // 假设数据长度为 N，最后 1 字节是 CRC
     const size_t data_len = 3; // 数据字节数（示例）
     const size_t total_len = data_len + 1; // 数据 + CRC
@@ -364,10 +405,10 @@ double getAngleFromCode(const uint8_t *fourBitCode) {
     }
 
     // 根据规则计算角度（示例：高字节+低字节组合成原始值）
-    uint16_t raw_value = ((uint16_t)fourBitCode[0] << 8) | fourBitCode[1];
+    uint32_t raw_value = ((uint32_t)fourBitCode[0] << 13) | ((uint32_t)fourBitCode[1]<<5) | (fourBitCode[2]>>3);
 
     // 假设原始值映射到 0~360 度
-    double angle = (double)raw_value * 360.0 / 65536.0;
+    float angle = (float)raw_value * 360.0 / 2097152;
 
     return angle;
 }

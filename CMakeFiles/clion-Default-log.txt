@@ -1,0 +1,47 @@
+"F:\program files\ST\STM32CubeCLT_1.19.0\CMake\bin\cmake.exe" "-DCMAKE_C_COMPILER=F:/program files/ST/STM32CubeCLT_1.19.0/GNU-tools-for-STM32/bin/arm-none-eabi-gcc.exe" "-DCMAKE_CXX_COMPILER=F:/program files/ST/STM32CubeCLT_1.19.0/GNU-tools-for-STM32/bin/arm-none-eabi-c++.exe" -S "F:\# TY\#playground\#stm32\Programs\trial_MT6835" -B "F:\# TY\#playground\#stm32\Programs\trial_MT6835"
+-- Building for: Visual Studio 17 2022
+-- Selecting Windows SDK version 10.0.22000.0 to target Windows 10.0.19045.
+-- The C compiler identification is MSVC 19.34.31937.0
+-- The CXX compiler identification is MSVC 19.34.31937.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.34.31933/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.34.31933/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+Build type: Debug
+-- The ASM compiler identification is MSVC
+-- Found assembler: C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.34.31933/bin/Hostx64/x64/cl.exe
+-- Configuring done (4.9s)
+CMake Error in CMakeLists.txt:
+  OUTPUT containing a "#" is not allowed.
+
+
+CMake Error in CMakeLists.txt:
+  OUTPUT containing a "#" is not allowed.
+
+
+CMake Error in cmake/stm32cubemx/CMakeLists.txt:
+  OUTPUT containing a "#" is not allowed.
+
+
+-- Generating done (0.0s)
+CMake Generate step failed.  Build files cannot be regenerated correctly.
+
+无法获取编译器信息:
+	编译器退出，错误代码 1: F:\program files\JetBrains\CLion 2025.2\bin\mingw\bin\gcc.exe -xc -DDEBUG -DSTM32H723xx -DUSE_HAL_DRIVER -DUSE_PWR_LDO_SUPPLY -std=gnu11 -fpch-preprocess -v -dD -E
+	Using built-in specs.
+	COLLECT_GCC=F:\program files\JetBrains\CLion 2025.2\bin\mingw\bin\gcc.exe
+	Target: x86_64-w64-mingw32
+	Configured with: ../gcc-13.1.0/configure --host=x86_64-w64-mingw32 --target=x86_64-w64-mingw32 --build=x86_64-alpine-linux-musl --prefix=/win --enable-checking=release --enable-fully-dynamic-string --enable-languages=c,c++ --with-arch=nocona --with-tune=generic --enable-libatomic --enable-libgomp --enable-libstdcxx-filesystem-ts --enable-libstdcxx-time --enable-seh-exceptions --enable-shared --enable-static --enable-threads=posix --enable-version-specific-runtime-libs --disable-bootstrap --disable-graphite --disable-libada --disable-libstdcxx-pch --disable-libstdcxx-debug --disable-libquadmath --disable-lto --disable-nls --disable-multilib --disable-rpath --disable-symvers --disable-werror --disable-win32-registry --with-gnu-as --with-gnu-ld --with-system-libiconv --with-system-libz --with-gmp=/win/makedepends --with-mpfr=/win/makedepends --with-mpc=/win/makedepends
+	Thread model: posix
+	Supported LTO compression algorithms: zlib
+	gcc version 13.1.0 (GCC) 
+	COLLECT_GCC_OPTIONS='-D' 'DEBUG' '-D' 'STM32H723xx' '-D' 'USE_HAL_DRIVER' '-D' 'USE_PWR_LDO_SUPPLY' '-std=gnu11' '-fpch-preprocess' '-v' '-dD' '-E' '-D' '___CIDR_DEFINITIONS_END' '-mtune=generic' '-march=nocona'
+	 F:/program files/JetBrains/CLion 2025.2/bin/mingw/bin/../libexec/gcc/x86_64-w64-mingw32/13.1.0/cc1.exe -E -quiet -v -iprefix F:/program files/JetBrains/CLion 2025.2/bin/mingw/bin/../lib/gcc/x86_64-w64-mingw32/13.1.0/ -D_REENTRANT -D DEBUG -D STM32H723xx -D USE_HAL_DRIVER -D USE_PWR_LDO_SUPPLY -D ___CIDR_DEFINITIONS_END C:\Users\April\AppData\Local\Temp\compiler-file8685247450190007233 -mtune=generic -march=nocona -std=gnu11 -fpch-preprocess -dD -dumpbase compiler-file8685247450190007233
+	
+	

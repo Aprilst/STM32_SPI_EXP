@@ -1,0 +1,4 @@
+F:/# TY/#playground/#stm32/Programs/trial_MT6835/CMakeFiles/trial_MT6835.dir
+F:/# TY/#playground/#stm32/Programs/trial_MT6835/CMakeFiles/ALL_BUILD.dir
+F:/# TY/#playground/#stm32/Programs/trial_MT6835/CMakeFiles/ZERO_CHECK.dir
+F:/# TY/#playground/#stm32/Programs/trial_MT6835/cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir

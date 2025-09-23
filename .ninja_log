@@ -1,0 +1,15 @@
+# ninja log v5
+40	232	7803094621498968	CMakeFiles/trial_MT6835.dir/Core/Src/sysmem.c.obj	cebcdb62e851b6f7
+15	285	7803094622018952	CMakeFiles/trial_MT6835.dir/Core/Src/stm32h7xx_it.c.obj	7237172461c4f353
+27	290	7803094622068975	CMakeFiles/trial_MT6835.dir/Core/Src/stm32h7xx_hal_msp.c.obj	4cf27557ffb7ba98
+84	301	7803094622148985	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Core/Src/system_stm32h7xx.c.obj	5ce9d77620453ecb
+113	357	7803094622768958	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_rcc.c.obj	ee3a76f6cca4d9ab
+127	374	7803094622928953	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_rcc_ex.c.obj	cc5ed6ea5e05dfa7
+170	1048	7803100448066970	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_gpio.c.obj	4be6af5a284ccda
+158	1060	7803100448176966	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_flash_ex.c.obj	132358d210fa6da8
+182	1064	7803100448176966	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_hsem.c.obj	8564cc5115ea07fc
+209	1071	7803100448226961	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_dma_ex.c.obj	10d6183c359bda94
+193	1111	7803100448686946	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_dma.c.obj	3e2b55d9eb8e18e8
+90	336	7803104764527795	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_mdma.c.obj	d21eecad633bba5e
+129	375	7803104764927792	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal.c.obj	1e14ab9a1dcece32
+143	489	7803104766067792	cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir/__/__/Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_i2c.c.obj	9e18fbb84f8fd21f

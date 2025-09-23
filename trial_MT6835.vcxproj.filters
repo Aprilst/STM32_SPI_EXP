@@ -1,0 +1,113 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\Core\Src\main.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\Core\Src\stm32h7xx_it.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\Core\Src\stm32h7xx_hal_msp.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\Core\Src\sysmem.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\Core\Src\syscalls.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\Core\Inc\mt6835Driver.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\startup_stm32h723xx.s" />
+  </ItemGroup>
+  <ItemGroup>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\system_stm32h7xx.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\stm32h7xx_hal_cortex.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\stm32h7xx_hal_rcc.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\stm32h7xx_hal_rcc_ex.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\stm32h7xx_hal_flash.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\stm32h7xx_hal_flash_ex.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\stm32h7xx_hal_gpio.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\stm32h7xx_hal_hsem.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\stm32h7xx_hal_dma.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\stm32h7xx_hal_dma_ex.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\stm32h7xx_hal_mdma.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\stm32h7xx_hal_pwr.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\stm32h7xx_hal_pwr_ex.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\stm32h7xx_hal.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\stm32h7xx_hal_i2c.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\stm32h7xx_hal_i2c_ex.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\stm32h7xx_hal_exti.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\stm32h7xx_hal_spi.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\stm32h7xx_hal_spi_ex.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\stm32h7xx_hal_tim.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\stm32h7xx_hal_tim_ex.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\stm32h7xx_hal_uart.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+    <Object Include="F:\# TY\#playground\#stm32\Programs\trial_MT6835\cmake\stm32cubemx\STM32_Drivers.dir\$(Configuration)\stm32h7xx_hal_uart_ex.obj">
+      <Filter>Object Libraries</Filter>
+    </Object>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{F42D1283-D4B9-3507-AE77-5B1595A22CBE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Object Libraries">
+      <UniqueIdentifier>{508F64BC-9FC2-3875-BC46-39AA9A1BC044}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{7F6B7450-AD89-32FF-8A17-54F6A98622CB}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

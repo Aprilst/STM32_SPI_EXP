@@ -1,0 +1,10 @@
+^F:\# TY\#PLAYGROUND\#STM32\PROGRAMS\TRIAL_MT6835\CMAKEFILES\C47E8A93F0479A0749B438886A319855\GENERATE.STAMP.RULE
+setlocal
+"F:\program files\ST\STM32CubeCLT_1.19.0\CMake\bin\cmake.exe" "-SF:/# TY/#playground/#stm32/Programs/trial_MT6835" "-BF:/# TY/#playground/#stm32/Programs/trial_MT6835" --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file "F:/# TY/#playground/#stm32/Programs/trial_MT6835/trial_MT6835.sln"
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
