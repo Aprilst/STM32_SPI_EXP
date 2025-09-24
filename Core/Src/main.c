@@ -18,13 +18,11 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
-#include "BSP_GPIO.h"
-#include "tftlcd.h"
-#include "stdio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "BSP_GPIO.h"
+#include "tftlcd.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -72,11 +70,12 @@ uint8_t MT6835_writeEEPROM_();
 float MT6835_readAngelOnce();
 float MT6835_readAngleCoutinuosly();
 uint8_t MT6835_stopContinuosGetPos_();
-char *floatToString(float num);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+  uint8_t FLAG_setZero = 0;
+
 uint8_t SPI_ReadRegister(uint8_t reg_addr)
 {
   uint8_t tx_buf[2] = {0x30, reg_addr};
@@ -129,15 +128,20 @@ int main(void)
   MX_UART4_Init();
   MX_SPI6_Init();
   /* USER CODE BEGIN 2 */
-  	__HAL_SPI_ENABLE(&hspi6);
-    LCD_Init();
-    LCD_Clear(BLACK); 		//清屏	
+  __HAL_SPI_ENABLE(&hspi6);
+  LCD_Init();
+  LCD_Clear(BLACK); 		//清屏	
 
-    // LCD_ShowString(0, 0, 160, 12, 32, "HELLO");
-    // LCD_ShowString(0, 15, 160, 12, 16, "TFTLCD TEST 240*135");
+  // LCD_ShowString(0, 0, 160, 12, 32, "HELLO");
+  // LCD_ShowString(0, 15, 160, 12, 16, "TFTLCD TEST 240*135");
 
-    // LCD_ShowString(0, 30, 160, 16, 24, "STM32H723VGT6");
-    // LCD_ShowString(0, 45, 160, 12, 12, "2021/8/20");
+  // LCD_ShowString(0, 30, 160, 16, 24, "STM32H723VGT6");
+  // LCD_ShowString(0, 45, 160, 12, 12, "2021/8/20");
+
+  HAL_GPIO_WritePin(ledR_GPIO_Port, ledR_Pin, 1);
+  HAL_GPIO_WritePin(ledG_GPIO_Port, ledG_Pin, 1);
+  HAL_GPIO_WritePin(ledB_GPIO_Port, ledB_Pin, 1);
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -146,7 +150,17 @@ int main(void)
   //test continuos read angle part1
   MT6835_startContinuosGetPos_();
   float angle = 0;
-  char angleString[10];
+  // float max = 0;
+  // float min = 360;
+  // float maxDiff = 0;
+  // float minDiff = 0;
+
+  char angle_str[10];
+  // char max_str[10];
+  // char min_str[10];
+  // char maxDiff_str[10];
+  // char minDiff_str[10];
+
 
   while (1)
   {
@@ -164,16 +178,61 @@ int main(void)
     // float angle = MT6835_readAngelOnce();
 
     //test continuos read angle part2
-    LED_R_TogglePin;
+    // LED_R_TogglePin;
     
     angle = MT6835_readAngleCoutinuosly();
+    // //找出0左右的最大最小值
+    // if (angle > 180.0){
+    //   if(angle < min){
+    //     min = angle;
+    //     minDiff = 360 - min;
+    //   }
+    // }
+    // else if ((angle >=0.0) && (angle<180.0)){
+    //   if(angle > max){
+    //     max = angle;
+    //     maxDiff = max;
+    //   }
+    // }
+
     // angleString[50] = floatToString(angle);
-    gcvt(angle, 10, angleString);
+    gcvt(angle, 10, angle_str);
+    // gcvt(max, 10, max_str);
+    // gcvt(min, 10, min_str);
+    // gcvt(maxDiff, 10, maxDiff_str);
+    // gcvt(minDiff, 10, minDiff_str);
+    
     // LCD_Clear(BLACK);
     // BACK_COLOR=BLACK;
     // POINT_COLOR=CYAN;	
-    LCD_ShowString(40, 20, 160, 20, 32, angleString);
+    LCD_ShowString(40, 10, 160, 20, 32, angle_str);
+    // LCD_ShowNum(40, 50, FLAG_setZero, 1 , 32);
+    // LCD_ShowString(40, 45, 80, 20, 32, max_str);
+    // LCD_ShowString(130, 45, 80, 20, 32, maxDiff_str);
+    // LCD_ShowString(40, 85, 80, 20, 32, min_str);
+    // LCD_ShowString(130, 85, 80, 20, 32, minDiff_str);
 
+    //进入中断后的事件
+    if (FLAG_setZero == 1){
+      // //reset max min
+      // max = 0;
+      // min = 360;
+      // maxDiff = 0;
+      // minDiff = 0;
+      //停止目前的传输
+      MT6835_stopContinuosGetPos_();
+      //设置0位置
+      MT6835_setCurrentPosAsZero_();
+      //显示
+      LCD_Clear(BLACK);
+      LCD_ShowString(40, 20, 140, 20, 32, "set zero");
+      HAL_Delay(500);
+      LCD_Clear(BLACK);
+      //flag 复位
+      FLAG_setZero = 0;
+      //恢复传输
+      MT6835_startContinuosGetPos_();  
+    }
     // HAL_Delay(1);
 
     /* USER CODE END WHILE */
@@ -418,6 +477,12 @@ static void MX_GPIO_Init(void)
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(LCD_DC_GPIO_Port, LCD_DC_Pin, GPIO_PIN_RESET);
 
+  /*Configure GPIO pin : user_key_Pin */
+  GPIO_InitStruct.Pin = user_key_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_FALLING;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  HAL_GPIO_Init(user_key_GPIO_Port, &GPIO_InitStruct);
+
   /*Configure GPIO pins : ledR_Pin ledG_Pin ledB_Pin hvpp_Pin */
   GPIO_InitStruct.Pin = ledR_Pin|ledG_Pin|ledB_Pin|hvpp_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
@@ -449,12 +514,23 @@ static void MX_GPIO_Init(void)
   /*AnalogSwitch Config */
   HAL_SYSCFG_AnalogSwitchConfig(SYSCFG_SWITCH_PC2, SYSCFG_SWITCH_PC2_CLOSE);
 
+  /* EXTI interrupt init*/
+  HAL_NVIC_SetPriority(user_key_EXTI_IRQn, 10, 0);
+  HAL_NVIC_EnableIRQ(user_key_EXTI_IRQn);
+
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 
   /* USER CODE END MX_GPIO_Init_2 */
 }
 
 /* USER CODE BEGIN 4 */
+
+//中断函数
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin){
+  if (GPIO_Pin == user_key_Pin){
+    FLAG_setZero = 1;
+  }
+}
 
 float MT6835_readAngelOnce(){
   uint8_t send[2] = {0x30, 0x03};
@@ -585,20 +661,6 @@ static uint8_t calc_crc8(const uint8_t *data, size_t len) {
       }
   }
   return crc;
-}
-
-void uart_send_double(UART_HandleTypeDef *huart, double value) {
-  char buf[32]; // 缓冲区大小根据需要调整
-  int len = snprintf(buf, sizeof(buf), "%.6f\r\n", value); 
-  // "%.6f" 表示保留 6 位小数，可根据需要修改
-
-  HAL_UART_Transmit(huart, (uint8_t *)buf, len, HAL_MAX_DELAY);
-}
-
-char *floatToString(float num){
-  char buf[50];
-  snprintf(buf, 50, "%f", num);
-  return buf[50];
 }
 
 /* USER CODE END 4 */
