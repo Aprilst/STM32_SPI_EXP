@@ -127,21 +127,15 @@ int main(void)
   MX_SPI1_Init();
   MX_UART4_Init();
   MX_SPI6_Init();
+
   /* USER CODE BEGIN 2 */
   __HAL_SPI_ENABLE(&hspi6);
   LCD_Init();
   LCD_Clear(BLACK); 		//清屏	
 
-  // LCD_ShowString(0, 0, 160, 12, 32, "HELLO");
-  // LCD_ShowString(0, 15, 160, 12, 16, "TFTLCD TEST 240*135");
-
-  // LCD_ShowString(0, 30, 160, 16, 24, "STM32H723VGT6");
-  // LCD_ShowString(0, 45, 160, 12, 12, "2021/8/20");
-
   HAL_GPIO_WritePin(ledR_GPIO_Port, ledR_Pin, 1);
   HAL_GPIO_WritePin(ledG_GPIO_Port, ledG_Pin, 1);
   HAL_GPIO_WritePin(ledB_GPIO_Port, ledB_Pin, 1);
-
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -150,67 +144,13 @@ int main(void)
   //test continuos read angle part1
   MT6835_startContinuosGetPos_();
   float angle = 0;
-  // float max = 0;
-  // float min = 360;
-  // float maxDiff = 0;
-  // float minDiff = 0;
-
   char angle_str[10];
-  // char max_str[10];
-  // char min_str[10];
-  // char maxDiff_str[10];
-  // char minDiff_str[10];
-
 
   while (1)
-  {
-    // //test write 1 byte and read 1 byte
-    // for(uint8_t testData = 0; testData < 100; testData += 5){
-    //   uint8_t got = MT6835_readOneByte_(1);
-    //   HAL_Delay(500);
-    //   MT6835_writeOneByte_(1, testData);
-    //   HAL_Delay(500);
-    //   got = MT6835_readOneByte_(1);
-    //   HAL_Delay(500);
-    // }
-    
-    // //test readAngle for once
-    // float angle = MT6835_readAngelOnce();
-
-    //test continuos read angle part2
-    // LED_R_TogglePin;
-    
+  {    
     angle = MT6835_readAngleCoutinuosly();
-    // //找出0左右的最大最小值
-    // if (angle > 180.0){
-    //   if(angle < min){
-    //     min = angle;
-    //     minDiff = 360 - min;
-    //   }
-    // }
-    // else if ((angle >=0.0) && (angle<180.0)){
-    //   if(angle > max){
-    //     max = angle;
-    //     maxDiff = max;
-    //   }
-    // }
-
-    // angleString[50] = floatToString(angle);
     gcvt(angle, 10, angle_str);
-    // gcvt(max, 10, max_str);
-    // gcvt(min, 10, min_str);
-    // gcvt(maxDiff, 10, maxDiff_str);
-    // gcvt(minDiff, 10, minDiff_str);
-    
-    // LCD_Clear(BLACK);
-    // BACK_COLOR=BLACK;
-    // POINT_COLOR=CYAN;	
     LCD_ShowString(40, 10, 160, 20, 32, angle_str);
-    // LCD_ShowNum(40, 50, FLAG_setZero, 1 , 32);
-    // LCD_ShowString(40, 45, 80, 20, 32, max_str);
-    // LCD_ShowString(130, 45, 80, 20, 32, maxDiff_str);
-    // LCD_ShowString(40, 85, 80, 20, 32, min_str);
-    // LCD_ShowString(130, 85, 80, 20, 32, minDiff_str);
 
     //进入中断后的事件
     if (FLAG_setZero == 1){
@@ -233,13 +173,11 @@ int main(void)
       //恢复传输
       MT6835_startContinuosGetPos_();  
     }
-    // HAL_Delay(1);
 
     /* USER CODE END WHILE */
-
     /* USER CODE BEGIN 3 */
   }
-
+  //结束MT6835的占用
   HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 1);
   /* USER CODE END 3 */
 }
