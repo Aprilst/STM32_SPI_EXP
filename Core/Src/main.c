@@ -18,6 +18,9 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "BSP_GPIO.h"
+#include "tftlcd.h"
+#include "stdio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -42,6 +45,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 SPI_HandleTypeDef hspi1;
+SPI_HandleTypeDef hspi6;
 
 UART_HandleTypeDef huart4;
 
@@ -55,6 +59,7 @@ static void MPU_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_SPI1_Init(void);
 static void MX_UART4_Init(void);
+static void MX_SPI6_Init(void);
 /* USER CODE BEGIN PFP */
 static uint8_t calc_crc8(const uint8_t *data, size_t len);
 float getAngleFromCode(const uint8_t *fourBitCode);
@@ -67,6 +72,7 @@ uint8_t MT6835_writeEEPROM_();
 float MT6835_readAngelOnce();
 float MT6835_readAngleCoutinuosly();
 uint8_t MT6835_stopContinuosGetPos_();
+char *floatToString(float num);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -121,8 +127,17 @@ int main(void)
   MX_GPIO_Init();
   MX_SPI1_Init();
   MX_UART4_Init();
+  MX_SPI6_Init();
   /* USER CODE BEGIN 2 */
+  	__HAL_SPI_ENABLE(&hspi6);
+    LCD_Init();
+    LCD_Clear(BLACK); 		//清屏	
 
+    // LCD_ShowString(0, 0, 160, 12, 32, "HELLO");
+    // LCD_ShowString(0, 15, 160, 12, 16, "TFTLCD TEST 240*135");
+
+    // LCD_ShowString(0, 30, 160, 16, 24, "STM32H723VGT6");
+    // LCD_ShowString(0, 45, 160, 12, 12, "2021/8/20");
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -130,6 +145,8 @@ int main(void)
   
   //test continuos read angle part1
   MT6835_startContinuosGetPos_();
+  float angle = 0;
+  char angleString[10];
 
   while (1)
   {
@@ -147,8 +164,17 @@ int main(void)
     // float angle = MT6835_readAngelOnce();
 
     //test continuos read angle part2
-    float angle = MT6835_readAngleCoutinuosly();
-    HAL_Delay(1000);
+    LED_R_TogglePin;
+    
+    angle = MT6835_readAngleCoutinuosly();
+    // angleString[50] = floatToString(angle);
+    gcvt(angle, 10, angleString);
+    // LCD_Clear(BLACK);
+    // BACK_COLOR=BLACK;
+    // POINT_COLOR=CYAN;	
+    LCD_ShowString(40, 20, 160, 20, 32, angleString);
+
+    // HAL_Delay(1);
 
     /* USER CODE END WHILE */
 
@@ -267,6 +293,54 @@ static void MX_SPI1_Init(void)
 }
 
 /**
+  * @brief SPI6 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_SPI6_Init(void)
+{
+
+  /* USER CODE BEGIN SPI6_Init 0 */
+
+  /* USER CODE END SPI6_Init 0 */
+
+  /* USER CODE BEGIN SPI6_Init 1 */
+
+  /* USER CODE END SPI6_Init 1 */
+  /* SPI6 parameter configuration*/
+  hspi6.Instance = SPI6;
+  hspi6.Init.Mode = SPI_MODE_MASTER;
+  hspi6.Init.Direction = SPI_DIRECTION_1LINE;
+  hspi6.Init.DataSize = SPI_DATASIZE_8BIT;
+  hspi6.Init.CLKPolarity = SPI_POLARITY_HIGH;
+  hspi6.Init.CLKPhase = SPI_PHASE_2EDGE;
+  hspi6.Init.NSS = SPI_NSS_SOFT;
+  hspi6.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_8;
+  hspi6.Init.FirstBit = SPI_FIRSTBIT_MSB;
+  hspi6.Init.TIMode = SPI_TIMODE_DISABLE;
+  hspi6.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
+  hspi6.Init.CRCPolynomial = 0x0;
+  hspi6.Init.NSSPMode = SPI_NSS_PULSE_ENABLE;
+  hspi6.Init.NSSPolarity = SPI_NSS_POLARITY_LOW;
+  hspi6.Init.FifoThreshold = SPI_FIFO_THRESHOLD_08DATA;
+  hspi6.Init.TxCRCInitializationPattern = SPI_CRC_INITIALIZATION_ALL_ZERO_PATTERN;
+  hspi6.Init.RxCRCInitializationPattern = SPI_CRC_INITIALIZATION_ALL_ZERO_PATTERN;
+  hspi6.Init.MasterSSIdleness = SPI_MASTER_SS_IDLENESS_00CYCLE;
+  hspi6.Init.MasterInterDataIdleness = SPI_MASTER_INTERDATA_IDLENESS_00CYCLE;
+  hspi6.Init.MasterReceiverAutoSusp = SPI_MASTER_RX_AUTOSUSP_DISABLE;
+  hspi6.Init.MasterKeepIOState = SPI_MASTER_KEEP_IO_STATE_DISABLE;
+  hspi6.Init.IOSwap = SPI_IO_SWAP_DISABLE;
+  if (HAL_SPI_Init(&hspi6) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN SPI6_Init 2 */
+
+  /* USER CODE END SPI6_Init 2 */
+
+}
+
+/**
   * @brief UART4 Initialization Function
   * @param None
   * @retval None
@@ -329,12 +403,20 @@ static void MX_GPIO_Init(void)
   /* GPIO Ports Clock Enable */
   __HAL_RCC_GPIOC_CLK_ENABLE();
   __HAL_RCC_GPIOA_CLK_ENABLE();
+  __HAL_RCC_GPIOD_CLK_ENABLE();
+  __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOC, ledR_Pin|ledG_Pin|ledB_Pin|hvpp_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(GPIOD, LCD_PWR_Pin|LCD_RST_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(LCD_DC_GPIO_Port, LCD_DC_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pins : ledR_Pin ledG_Pin ledB_Pin hvpp_Pin */
   GPIO_InitStruct.Pin = ledR_Pin|ledG_Pin|ledB_Pin|hvpp_Pin;
@@ -349,6 +431,20 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_PULLUP;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(SPI1_cs_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : LCD_PWR_Pin LCD_RST_Pin */
+  GPIO_InitStruct.Pin = LCD_PWR_Pin|LCD_RST_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : LCD_DC_Pin */
+  GPIO_InitStruct.Pin = LCD_DC_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(LCD_DC_GPIO_Port, &GPIO_InitStruct);
 
   /*AnalogSwitch Config */
   HAL_SYSCFG_AnalogSwitchConfig(SYSCFG_SWITCH_PC2, SYSCFG_SWITCH_PC2_CLOSE);
@@ -455,48 +551,54 @@ uint8_t MT6835_writeOneByte_(uint8_t addr, uint8_t item){
  * @return double 角度值；CRC 错误返回 -1
  */
 float getAngleFromCode(const uint8_t *fourBitCode) {
-    // 假设数据长度为 N，最后 1 字节是 CRC
-    const size_t data_len = 3; // 数据字节数（示例）
-    const size_t total_len = data_len + 1; // 数据 + CRC
+  // 假设数据长度为 N，最后 1 字节是 CRC
+  const size_t data_len = 3; // 数据字节数（示例）
+  const size_t total_len = data_len + 1; // 数据 + CRC
 
-    // 计算 CRC
-    uint8_t crc_calc = calc_crc8(fourBitCode, data_len);
-    uint8_t crc_recv = fourBitCode[data_len];
+  // 计算 CRC
+  uint8_t crc_calc = calc_crc8(fourBitCode, data_len);
+  uint8_t crc_recv = fourBitCode[data_len];
 
-    if (crc_calc != crc_recv) {
-        return -1.0; // CRC 校验失败
-    }
+  if (crc_calc != crc_recv) {
+      return -1.0; // CRC 校验失败
+  }
 
-    // 根据规则计算角度（示例：高字节+低字节组合成原始值）
-    uint32_t raw_value = ((uint32_t)fourBitCode[0] << 13) | ((uint32_t)fourBitCode[1]<<5) | (fourBitCode[2]>>3);
+  // 根据规则计算角度（示例：高字节+低字节组合成原始值）
+  uint32_t raw_value = ((uint32_t)fourBitCode[0] << 13) | ((uint32_t)fourBitCode[1]<<5) | (fourBitCode[2]>>3);
 
-    // 假设原始值映射到 0~360 度
-    float angle = (float)raw_value * 360.0 / 2097152;
+  // 假设原始值映射到 0~360 度
+  float angle = (float)raw_value * 360.0 / 2097152;
 
-    return angle;
+  return angle;
 }
 
 // 假设 CRC-8，多项式 0x07（你需要根据实际规则修改）
 static uint8_t calc_crc8(const uint8_t *data, size_t len) {
-    uint8_t crc = 0x00;
-    for (size_t i = 0; i < len; i++) {
-        crc ^= data[i];
-        for (uint8_t j = 0; j < 8; j++) {
-            if (crc & 0x80)
-                crc = (crc << 1) ^ 0x07;
-            else
-                crc <<= 1;
-        }
-    }
-    return crc;
+  uint8_t crc = 0x00;
+  for (size_t i = 0; i < len; i++) {
+      crc ^= data[i];
+      for (uint8_t j = 0; j < 8; j++) {
+          if (crc & 0x80)
+              crc = (crc << 1) ^ 0x07;
+          else
+              crc <<= 1;
+      }
+  }
+  return crc;
 }
 
 void uart_send_double(UART_HandleTypeDef *huart, double value) {
-    char buf[32]; // 缓冲区大小根据需要调整
-    int len = snprintf(buf, sizeof(buf), "%.6f\r\n", value); 
-    // "%.6f" 表示保留 6 位小数，可根据需要修改
+  char buf[32]; // 缓冲区大小根据需要调整
+  int len = snprintf(buf, sizeof(buf), "%.6f\r\n", value); 
+  // "%.6f" 表示保留 6 位小数，可根据需要修改
 
-    HAL_UART_Transmit(huart, (uint8_t *)buf, len, HAL_MAX_DELAY);
+  HAL_UART_Transmit(huart, (uint8_t *)buf, len, HAL_MAX_DELAY);
+}
+
+char *floatToString(float num){
+  char buf[50];
+  snprintf(buf, 50, "%f", num);
+  return buf[50];
 }
 
 /* USER CODE END 4 */

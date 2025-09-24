@@ -47,11 +47,15 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
+    Devices\\TFTLCD\\tftlcd.c
+    Core/Src/BSP_SPI.c
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
+    Devices/TFTLCD
+    Core/Src
 )
 
 # Add project symbols (macros)
