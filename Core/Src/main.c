@@ -46,6 +46,7 @@ DMA_HandleTypeDef hdma_adc1;
 
 SPI_HandleTypeDef hspi1;
 SPI_HandleTypeDef hspi6;
+DMA_HandleTypeDef hdma_spi1_rx;
 
 TIM_HandleTypeDef htim1;
 
@@ -64,8 +65,8 @@ static void MX_DMA_Init(void);
 static void MX_SPI1_Init(void);
 static void MX_UART4_Init(void);
 static void MX_SPI6_Init(void);
-static void MX_TIM1_Init(void);
 static void MX_ADC1_Init(void);
+static void MX_TIM1_Init(void);
 /* USER CODE BEGIN PFP */
 static uint8_t calc_crc8(const uint8_t *data, size_t len);
 float getAngleFromCode(const uint8_t *fourBitCode);
@@ -77,7 +78,9 @@ uint8_t MT6835_setCurrentPosAsZero_();
 uint8_t MT6835_writeEEPROM_();
 float MT6835_readAngelOnce();
 float MT6835_readAngleCoutinuosly();
-uint8_t MT6835_stopContinuosGetPos_();
+void MT6835_stopContinuosGetPos_();
+
+uint8_t magPos[4];
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -139,14 +142,13 @@ int main(void)
   MX_SPI1_Init();
   MX_UART4_Init();
   MX_SPI6_Init();
-  MX_TIM1_Init();
   MX_ADC1_Init();
+  MX_TIM1_Init();
   /* USER CODE BEGIN 2 */
   __HAL_SPI_ENABLE(&hspi6);
   LCD_Init();
   LCD_Clear(BLACK); 		//清屏	
   
-
   HAL_GPIO_WritePin(ledR_GPIO_Port, ledR_Pin, 1);
   HAL_GPIO_WritePin(ledG_GPIO_Port, ledG_Pin, 1);
   HAL_GPIO_WritePin(ledB_GPIO_Port, ledB_Pin, 1);
@@ -154,11 +156,16 @@ int main(void)
   HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
   HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_1);
   HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);
-  HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_2);   
+  HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_2);
   HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_3);
   HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_3);
 
-  //
+  //初始化ADC
+  uint16_t adcValue[4]; //DMA搬运到改容器
+  float adcFloat[4];
+
+  HAL_ADCEx_Calibration_Start(&hadc1, ADC_CALIB_OFFSET, ADC_SINGLE_ENDED);
+  HAL_ADC_Start_DMA(&hadc1, (uint32_t*)adcValue, 4);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -171,28 +178,44 @@ int main(void)
 
   while (1)
   {    
-    angle = MT6835_readAngleCoutinuosly();
+    // angle = MT6835_readAngleCoutinuosly();
+ 
+    angle = getAngleFromCode(magPos); //spi dma获取的角度
+
     gcvt(angle, 10, angle_str);
+    for (int i=0; i<4; i++){
+      
+    }
     LCD_ShowString(40, 10, 160, 20, 32, angle_str);
 
     //进入中断后的事件，设置0位
     if (FLAG_setZero == 1){
-      // //reset max min
-      // max = 0;
-      // min = 360;
-      // maxDiff = 0;
-      // minDiff = 0;
       //停止目前的传输
       MT6835_stopContinuosGetPos_();
+      
       //设置0位置
       MT6835_setCurrentPosAsZero_();
+
       //显示
       LCD_Clear(BLACK);
       LCD_ShowString(40, 20, 140, 20, 32, "set zero");
-      HAL_Delay(500);
+      // LCD_ShowNum(80, 20, (uint32_t*)adcValue, 4, 16);
+      HAL_Delay(100);
+
+      //将0位置写入eeprom
+      if (MT6835_writeEEPROM_() == 1){
+        LCD_ShowString(40, 80, 200, 20, 32, "Succed toEEPROM");
+      }
+      else{
+        LCD_ShowString(40, 80, 200, 20, 32, "Failed toEEPROM");
+      }
+
+      HAL_Delay(100);
       LCD_Clear(BLACK);
+      
       //flag 复位
       FLAG_setZero = 0;
+
       //恢复传输
       MT6835_startContinuosGetPos_();  
     }
@@ -322,7 +345,7 @@ static void MX_ADC1_Init(void)
   hadc1.Init.ContinuousConvMode = ENABLE;
   hadc1.Init.NbrOfConversion = 4;
   hadc1.Init.DiscontinuousConvMode = DISABLE;
-  hadc1.Init.ExternalTrigConv = ADC_EXTERNALTRIG_T4_CC4;
+  hadc1.Init.ExternalTrigConv = ADC_EXTERNALTRIG_T1_TRGO;
   hadc1.Init.ExternalTrigConvEdge = ADC_EXTERNALTRIGCONVEDGE_RISING;
   hadc1.Init.ConversionDataManagement = ADC_CONVERSIONDATA_DR;
   hadc1.Init.Overrun = ADC_OVR_DATA_PRESERVED;
@@ -376,7 +399,7 @@ static void MX_ADC1_Init(void)
 
   /** Configure Regular Channel
   */
-  sConfig.Channel = ADC_CHANNEL_7;
+  sConfig.Channel = ADC_CHANNEL_15;
   sConfig.Rank = ADC_REGULAR_RANK_4;
   if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
   {
@@ -524,7 +547,7 @@ static void MX_TIM1_Init(void)
   {
     Error_Handler();
   }
-  sMasterConfig.MasterOutputTrigger = TIM_TRGO_RESET;
+  sMasterConfig.MasterOutputTrigger = TIM_TRGO_OC4REF;
   sMasterConfig.MasterOutputTrigger2 = TIM_TRGO2_RESET;
   sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;
   if (HAL_TIMEx_MasterConfigSynchronization(&htim1, &sMasterConfig) != HAL_OK)
@@ -549,6 +572,12 @@ static void MX_TIM1_Init(void)
   }
   sConfigOC.Pulse = 3999;
   if (HAL_TIM_PWM_ConfigChannel(&htim1, &sConfigOC, TIM_CHANNEL_3) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  sConfigOC.OCMode = TIM_OCMODE_PWM2;
+  sConfigOC.Pulse = 4998;
+  if (HAL_TIM_PWM_ConfigChannel(&htim1, &sConfigOC, TIM_CHANNEL_4) != HAL_OK)
   {
     Error_Handler();
   }
@@ -635,6 +664,9 @@ static void MX_DMA_Init(void)
   /* DMA1_Stream0_IRQn interrupt configuration */
   HAL_NVIC_SetPriority(DMA1_Stream0_IRQn, 0, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream0_IRQn);
+  /* DMA1_Stream1_IRQn interrupt configuration */
+  HAL_NVIC_SetPriority(DMA1_Stream1_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(DMA1_Stream1_IRQn);
 
 }
 
@@ -664,7 +696,7 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOD, LCD_PWR_Pin|GPIO_PIN_4, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOD, LCD_PWR_Pin|LCD_RST_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(LCD_DC_GPIO_Port, LCD_DC_Pin, GPIO_PIN_RESET);
@@ -696,12 +728,12 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(LCD_PWR_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : PD4 */
-  GPIO_InitStruct.Pin = GPIO_PIN_4;
+  /*Configure GPIO pin : LCD_RST_Pin */
+  GPIO_InitStruct.Pin = LCD_RST_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
+  HAL_GPIO_Init(LCD_RST_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pin : LCD_DC_Pin */
   GPIO_InitStruct.Pin = LCD_DC_Pin;
@@ -783,11 +815,14 @@ uint8_t MT6835_startContinuosGetPos_(){
   HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 0);
   HAL_SPI_Transmit(&hspi1, send, 2, 100);
 
+  HAL_SPI_Receive_DMA(&hspi1, magPos, sizeof(magPos));
+
   return 1;
 }
 
-uint8_t MT6835_stopContinuosGetPos_(){
+void MT6835_stopContinuosGetPos_(){
   HAL_GPIO_WritePin(SPI1_cs_GPIO_Port, SPI1_cs_Pin, 1);
+
 }
 
 float MT6835_readAngleCoutinuosly(){
@@ -818,7 +853,6 @@ uint8_t MT6835_writeOneByte_(uint8_t addr, uint8_t item){
 
   return 1;
 }
-
 
 /**
  * @brief  根据 fourBitCode 计算角度
