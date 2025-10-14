@@ -23,6 +23,7 @@
 /* USER CODE BEGIN Includes */
 #include "BSP_GPIO.h"
 #include "tftlcd.h"
+#define SQRT3 1.7320508075688772935274463415059
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -67,6 +68,7 @@ static void MX_UART4_Init(void);
 static void MX_SPI6_Init(void);
 static void MX_ADC1_Init(void);
 static void MX_TIM1_Init(void);
+
 /* USER CODE BEGIN PFP */
 static uint8_t calc_crc8(const uint8_t *data, size_t len);
 float getAngleFromCode(const uint8_t *fourBitCode);
@@ -79,8 +81,12 @@ uint8_t MT6835_writeEEPROM_();
 float MT6835_readAngelOnce();
 float MT6835_readAngleCoutinuosly();
 void MT6835_stopContinuosGetPos_();
+float *coilI2Idq(float *Iuv, float theta, float *Idq);
+float *Iqd2CoilI(float *Idq, float theta, float *Iuvw);
 
+//全局变量
 uint8_t magPos[4];
+
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -114,22 +120,14 @@ int main(void)
 
   /* USER CODE END 1 */
 
-  /* MPU Configuration--------------------------------------------------------*/
   MPU_Config();
-
-  /* MCU Configuration--------------------------------------------------------*/
-
-  /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
   HAL_Init();
 
   /* USER CODE BEGIN Init */
 
   /* USER CODE END Init */
 
-  /* Configure the system clock */
   SystemClock_Config();
-
-  /* Configure the peripherals common clocks */
   PeriphCommonClock_Config();
 
   /* USER CODE BEGIN SysInit */
@@ -144,6 +142,7 @@ int main(void)
   MX_SPI6_Init();
   MX_ADC1_Init();
   MX_TIM1_Init();
+
   /* USER CODE BEGIN 2 */
   __HAL_SPI_ENABLE(&hspi6);
   LCD_Init();
@@ -152,6 +151,7 @@ int main(void)
   HAL_GPIO_WritePin(ledR_GPIO_Port, ledR_Pin, 1);
   HAL_GPIO_WritePin(ledG_GPIO_Port, ledG_Pin, 1);
   HAL_GPIO_WritePin(ledB_GPIO_Port, ledB_Pin, 1);
+
   //开始pwm输出
   HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
   HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_1);
@@ -163,6 +163,7 @@ int main(void)
   //初始化ADC
   uint16_t adcValue[4]; //DMA搬运到改容器
   float adcFloat[4];
+  char adcStr[4][10];
 
   HAL_ADCEx_Calibration_Start(&hadc1, ADC_CALIB_OFFSET, ADC_SINGLE_ENDED);
   HAL_ADC_Start_DMA(&hadc1, (uint32_t*)adcValue, 4);
@@ -184,9 +185,11 @@ int main(void)
 
     gcvt(angle, 10, angle_str);
     for (int i=0; i<4; i++){
-      
+      adcFloat[i] = adcValue[i] / 65535;
+      gcvt(adcFloat[i], 8, adcStr[i]);
     }
     LCD_ShowString(40, 10, 160, 20, 32, angle_str);
+    LCD_ShowString(40, 40, 40, 20, 16, adcStr);
 
     //进入中断后的事件，设置0位
     if (FLAG_setZero == 1){
@@ -209,7 +212,7 @@ int main(void)
       else{
         LCD_ShowString(40, 80, 200, 20, 32, "Failed toEEPROM");
       }
-
+      
       HAL_Delay(100);
       LCD_Clear(BLACK);
       
@@ -894,6 +897,43 @@ static uint8_t calc_crc8(const uint8_t *data, size_t len) {
       }
   }
   return crc;
+}
+
+float *coilI2Idq(float *Iuv, float theta, float *Idq){
+  /*
+  输入
+    Iuv[2]: Iu, Iv
+    theta : 电机和驱动之间的夹角
+  直接修改
+    Idq[2]: Id, Iq
+  */
+  // float Iw = - (Iuv[0] + Iuv[1]);
+  // 整合 两次转换
+  double cs = cos(theta);
+  double si = sin(theta);
+
+  Idq[0] = (3*Iuv[0]*cs + SQRT3*(Iuv[0] + 2*Iuv[1])*si)/2;
+  Idq[1] = (SQRT3*(Iuv[0] + 2*Iuv[1])*cs- 3* Iuv[0]*si)/2;
+}
+
+float *Iqd2CoilI(float *Idq, float theta, float *Iuvw){
+  /*
+  输入  
+    Idq[2]: Id, Iq
+    theta : 电机和驱动之间的夹角
+  修改
+    Iuvw[3]: Iu, Iv, Iw
+  */
+  // 整合两种转换，直接输出结果，
+  double cs = cos(theta);
+  double si = sin(theta);
+
+  double a = (-cs*Idq[0] + Idq[1]*si)/2;
+  double b = SQRT3 * (cs*Idq[1] + Idq[0]*si)/2;
+
+  Iuvw[0] = cs * Idq[0] - si * Idq[1];
+  Iuvw[1] = a+b;
+  Iuvw[2] = a-b; 
 }
 
 /* USER CODE END 4 */

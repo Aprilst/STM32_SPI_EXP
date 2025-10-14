@@ -1,0 +1,230 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 13.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       158,          7]
+NotebookDataLength[      7830,        222]
+NotebookOptionsPosition[      6324,        189]
+NotebookOutlinePosition[      6801,        207]
+CellTagsIndexPosition[      6758,        204]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["\:6574\:5408iw, iu, iv \:5230 id, iq", "Subsubsection",
+ CellChangeTimes->{{3.9694032890290704`*^9, 
+  3.969403324149763*^9}},ExpressionUUID->"5dce9bf4-e64c-4949-bd66-\
+13180edd1802"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{"iw", " ", "=", " ", 
+  RowBox[{
+   RowBox[{"-", " ", "iu"}], " ", "-", "iv"}]}], "\[IndentingNewLine]", 
+ RowBox[{"ia", " ", "=", " ", 
+  RowBox[{"iu", " ", "-", " ", 
+   RowBox[{"iv", "/", "2"}], " ", "-", 
+   RowBox[{"iw", "/", "2"}]}]}], "\[IndentingNewLine]", 
+ RowBox[{"ib", " ", "=", 
+  RowBox[{
+   RowBox[{
+    RowBox[{
+     SqrtBox["3"], "/", "2"}], " ", "iv"}], " ", "-", 
+   RowBox[{
+    RowBox[{
+     SqrtBox["3"], "/", "2"}], " ", "iw"}]}]}], "\[IndentingNewLine]", 
+ RowBox[{"Simplify", "[", 
+  RowBox[{"id", " ", "=", " ", 
+   RowBox[{
+    RowBox[{"ia", " ", 
+     RowBox[{"Cos", "[", "s", "]"}]}], " ", "+", " ", 
+    RowBox[{"ib", " ", 
+     RowBox[{"Sin", "[", "s", "]"}]}]}]}], "]"}], "\[IndentingNewLine]", 
+ RowBox[{"Simplify", "[", 
+  RowBox[{"iq", " ", "=", " ", 
+   RowBox[{
+    RowBox[{"ib", " ", 
+     RowBox[{"Cos", "[", "s", "]"}]}], " ", "-", " ", 
+    RowBox[{"ia", " ", 
+     RowBox[{"Sin", "[", "s", "]"}]}]}]}], "]"}]}], "Input",
+ CellChangeTimes->{{3.969401702189657*^9, 3.9694017059492*^9}, {
+  3.9694017843281918`*^9, 3.969401803887503*^9}, {3.96940185896737*^9, 
+  3.9694019179995565`*^9}, {3.969401980752327*^9, 3.9694021078014183`*^9}, {
+  3.9694024283703527`*^9, 3.9694024378827734`*^9}, {3.969403275613533*^9, 
+  3.9694032817172375`*^9}},ExpressionUUID->"60f67166-ec38-44a2-ba40-\
+8fcf0a21ac70"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"-", "iu"}], "-", "iv"}]], "Output",
+ CellChangeTimes->{{3.9694020578549395`*^9, 3.969402063385275*^9}, 
+   3.969402110400621*^9, 3.969402444130721*^9},
+ CellLabel->"Out[14]=",ExpressionUUID->"0f5f816c-bf57-414a-98e2-0b0fd2627eb1"],
+
+Cell[BoxData[
+ RowBox[{"iu", "-", 
+  FractionBox["iv", "2"], "+", 
+  FractionBox[
+   RowBox[{"iu", "+", "iv"}], "2"]}]], "Output",
+ CellChangeTimes->{{3.9694020578549395`*^9, 3.969402063385275*^9}, 
+   3.969402110400621*^9, 3.969402444132721*^9},
+ CellLabel->"Out[15]=",ExpressionUUID->"c700c0e2-41bd-4fa0-bd52-d2edd3102b77"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"-", 
+    FractionBox["1", "2"]}], " ", 
+   SqrtBox["3"], " ", 
+   RowBox[{"(", 
+    RowBox[{
+     RowBox[{"-", "iu"}], "-", "iv"}], ")"}]}], "+", 
+  FractionBox[
+   RowBox[{
+    SqrtBox["3"], " ", "iv"}], "2"]}]], "Output",
+ CellChangeTimes->{{3.9694020578549395`*^9, 3.969402063385275*^9}, 
+   3.969402110400621*^9, 3.969402444135721*^9},
+ CellLabel->"Out[16]=",ExpressionUUID->"deddbd94-8a46-4e4f-ae52-98e3189e100f"],
+
+Cell[BoxData[
+ RowBox[{
+  FractionBox["1", "2"], " ", 
+  RowBox[{"(", 
+   RowBox[{
+    RowBox[{"3", " ", "iu", " ", 
+     RowBox[{"Cos", "[", "s", "]"}]}], "+", 
+    RowBox[{
+     SqrtBox["3"], " ", 
+     RowBox[{"(", 
+      RowBox[{"iu", "+", 
+       RowBox[{"2", " ", "iv"}]}], ")"}], " ", 
+     RowBox[{"Sin", "[", "s", "]"}]}]}], ")"}]}]], "Output",
+ CellChangeTimes->{{3.9694020578549395`*^9, 3.969402063385275*^9}, 
+   3.969402110400621*^9, 3.9694024441457214`*^9},
+ CellLabel->"Out[17]=",ExpressionUUID->"7b404e18-6e4a-40da-8adf-a48190f9e6e6"],
+
+Cell[BoxData[
+ RowBox[{
+  FractionBox["1", "2"], " ", 
+  RowBox[{"(", 
+   RowBox[{
+    RowBox[{
+     SqrtBox["3"], " ", 
+     RowBox[{"(", 
+      RowBox[{"iu", "+", 
+       RowBox[{"2", " ", "iv"}]}], ")"}], " ", 
+     RowBox[{"Cos", "[", "s", "]"}]}], "-", 
+    RowBox[{"3", " ", "iu", " ", 
+     RowBox[{"Sin", "[", "s", "]"}]}]}], ")"}]}]], "Output",
+ CellChangeTimes->{{3.9694020578549395`*^9, 3.969402063385275*^9}, 
+   3.969402110400621*^9, 3.9694024441547213`*^9},
+ CellLabel->"Out[18]=",ExpressionUUID->"d0f8a18e-f570-4d1f-ad1c-3149019f35eb"]
+}, Open  ]],
+
+Cell["", "PageBreak",
+ PageBreakBelow->True,ExpressionUUID->"04bc7f44-8c1b-4d18-a8bf-de35c315f681"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\:6574\:5408 id\:ff0ciq \:5230 iu, iv, iw", "Subsubsection",
+ CellChangeTimes->{{3.969403159742427*^9, 3.969403162180638*^9}, {
+  3.9694032708366275`*^9, 3.969403271188876*^9}, {3.969403402598938*^9, 
+  3.969403428884717*^9}},ExpressionUUID->"ab1fde1b-5c5f-417a-9d06-\
+7ad73403fb7f"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"ia", " ", "=", " ", 
+   RowBox[{
+    RowBox[{"id", "  ", 
+     RowBox[{"Cos", "[", "s1", "]"}]}], " ", "-", 
+    RowBox[{"iq", "  ", 
+     RowBox[{"Sin", "[", "s1", "]"}]}]}]}], " "}], "\[IndentingNewLine]", 
+ RowBox[{"ib", " ", "=", " ", 
+  RowBox[{
+   RowBox[{"id", "  ", 
+    RowBox[{"Sin", "[", "s1", "]"}]}], " ", "+", 
+   RowBox[{"iq", " ", 
+    RowBox[{"Cos", "[", "s1", "]"}]}]}]}], "\[IndentingNewLine]"}], "Input",
+ CellChangeTimes->{{3.9694034322317576`*^9, 3.9694034331978693`*^9}, {
+  3.9694036515906324`*^9, 3.969403676223254*^9}, {3.969403713502263*^9, 
+  3.969403852046718*^9}, {3.969403898080263*^9, 3.9694039999356465`*^9}, {
+  3.969406820723242*^9, 3.9694068678732595`*^9}, {3.96940950874992*^9, 
+  3.96940955826855*^9}},
+ CellLabel->"In[64]:=",ExpressionUUID->"f6764a93-abaa-4836-9255-a18c5c8bea29"],
+
+Cell[BoxData[{
+ RowBox[{"iu", " ", "=", " ", "ia"}], "\[IndentingNewLine]", 
+ RowBox[{"Simplify", "[", 
+  RowBox[{"iv", " ", "=", " ", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"-", " ", "ia"}], "/", "2"}], " ", "+", " ", 
+    RowBox[{
+     SqrtBox[
+      RowBox[{"3", " "}]], " ", 
+     RowBox[{"ib", " ", "/", "2"}]}]}]}], "]"}], "\[IndentingNewLine]", 
+ RowBox[{"Simplify", "[", " ", 
+  RowBox[{"iw", " ", "=", "  ", 
+   RowBox[{
+    RowBox[{"-", " ", 
+     RowBox[{"ia", "/", "2"}]}], " ", "-", " ", 
+    RowBox[{
+     SqrtBox[
+      RowBox[{"3", " "}]], " ", 
+     RowBox[{"ib", " ", "/", "2"}]}]}]}], " ", "]"}]}], "Input",ExpressionUUID\
+->"3832813c-a0f0-4b99-9104-f8f8a1437886"]
+}, Open  ]]
+},
+WindowSize->{572.5714285714286, 628.7142857142857},
+WindowMargins->{{Automatic, 470.57142857142844`}, {
+  52.285714285714334`, Automatic}},
+FrontEndVersion->"13.0 for Microsoft Windows (64-bit) (2021\:5e7412\:67082\
+\:65e5)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"896e1783-7cd8-4889-9fd7-b50726dc4794"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[580, 22, 189, 3, 45, "Subsubsection",ExpressionUUID->"5dce9bf4-e64c-4949-bd66-13180edd1802"],
+Cell[CellGroupData[{
+Cell[794, 29, 1360, 35, 155, "Input",ExpressionUUID->"60f67166-ec38-44a2-ba40-8fcf0a21ac70"],
+Cell[2157, 66, 265, 5, 32, "Output",ExpressionUUID->"0f5f816c-bf57-414a-98e2-0b0fd2627eb1"],
+Cell[2425, 73, 325, 7, 48, "Output",ExpressionUUID->"c700c0e2-41bd-4fa0-bd52-d2edd3102b77"],
+Cell[2753, 82, 465, 14, 51, "Output",ExpressionUUID->"deddbd94-8a46-4e4f-ae52-98e3189e100f"],
+Cell[3221, 98, 550, 15, 48, "Output",ExpressionUUID->"7b404e18-6e4a-40da-8adf-a48190f9e6e6"],
+Cell[3774, 115, 550, 15, 48, "Output",ExpressionUUID->"d0f8a18e-f570-4d1f-ad1c-3149019f35eb"]
+}, Open  ]],
+Cell[4339, 133, 99, 1, 4, "PageBreak",ExpressionUUID->"04bc7f44-8c1b-4d18-a8bf-de35c315f681",
+ PageBreakBelow->True]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[4475, 139, 289, 4, 45, "Subsubsection",ExpressionUUID->"ab1fde1b-5c5f-417a-9d06-7ad73403fb7f"],
+Cell[4767, 145, 855, 19, 110, "Input",ExpressionUUID->"f6764a93-abaa-4836-9255-a18c5c8bea29"],
+Cell[5625, 166, 683, 20, 124, "Input",ExpressionUUID->"3832813c-a0f0-4b99-9104-f8f8a1437886"]
+}, Open  ]]
+}
+]
+*)
+
